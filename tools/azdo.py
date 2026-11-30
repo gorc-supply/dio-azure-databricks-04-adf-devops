@@ -291,7 +291,22 @@ def cmd_sc_apagar() -> None:
     if not sc:
         print("service connection não existe")
         return
-    api("DELETE", f"_apis/serviceendpoint/endpoints/{sc['id']}?projectIds={projeto()['id']}", versao="7.1-preview.4")
+    # O Azure DevOps recusa apagar a service connection enquanto a credencial federada existir no Entra.
+    try:
+        for f in json.loads(sh(_az(), "identity", "federated-credential", "list", "-g", RG, "--identity-name", ID_CICD, "-o", "json")):
+            sh(_az(), "identity", "federated-credential", "delete", "-g", RG, "--identity-name", ID_CICD, "-n", f["name"], "--yes")
+            print(f"credencial federada {f['name']} apagada")
+    except subprocess.CalledProcessError:
+        print("identidade já não existe (credencial federada foi junto)")
+    for tentativa in range(1, 11):  # a remoção da credencial federada leva alguns segundos para propagar no Entra
+        try:
+            api("DELETE", f"_apis/serviceendpoint/endpoints/{sc['id']}?projectIds={projeto()['id']}", versao="7.1-preview.4")
+            break
+        except SystemExit as e:
+            if "federated credentials" not in str(e) or tentativa == 10:
+                raise
+            print(f"Entra ainda propagando a remoção da credencial (tentativa {tentativa})")
+            time.sleep(30)
     print(f"service connection {SC} apagada")
 
 

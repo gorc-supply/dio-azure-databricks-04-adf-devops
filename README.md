@@ -4,6 +4,8 @@ DIO · Azure Databricks · Desafio 4 (último da série)
 
 > **In English.** Final project of my DIO Azure Databricks series. I took a "legacy" Azure Data Factory (pipelines published straight to live mode, no source control), connected it to Azure Repos from ADF Studio importing the existing resources, and moved all further work to feature branches, pull requests and an Azure Pipelines YAML. CI validates every resource and exports the ARM template with the `@microsoft/azure-data-factory-utilities` npm package (automated publishing, no `adf_publish` branch, Studio publish button disabled). CD deploys that template to a production factory through a workload identity federation service connection (no secrets), stopping and restarting triggers around the deployment. The same template serves dev and prd with different parameter files. Everything ran on a free trial with a self-hosted agent, used 6 of the 8 pipeline runs I allowed myself, and was torn down the same day.
 
+> **Status (30/11/2026):** tudo implantado, executado (6 de 8 execuções), documentado e apagado no mesmo dia. Faltam o custo medido, que o Cost Management publica no dia seguinte, e um print do portal. Detalhes em [PENDENCIAS.md](PENDENCIAS.md).
+
 Os três anteriores: [1 · custos](https://github.com/gorc-supply/dio-azure-databricks-01-adf-custos) · [2 · redundância](https://github.com/gorc-supply/dio-azure-databricks-02-adf-redundancia) · [3 · notebooks e DevOps](https://github.com/gorc-supply/dio-azure-databricks-03-notebooks-devops). A lista completa está no fim.
 
 ## O desafio e o fechamento da série
@@ -216,7 +218,11 @@ bash scripts/99_limpeza.sh               # apaga o grupo (factories, storage, id
 powershell -File scripts/agente/instalar-agente.ps1 -OrgUrl https://dev.azure.com/<org> -Remover
 ```
 
-A organização, o projeto e o repositório ficam: são gratuitos e guardam o histórico de PRs e execuções.
+A organização, o projeto e o repositório ficam: são gratuitos e guardam o histórico de PRs e execuções. A esteira ficou só manual (`trigger: none`), porque os factories não existem mais.
+
+A limpeza rodou no mesmo dia. O portal não carregava nos navegadores de automação naquela tarde, então o registro é a saída do próprio script:
+
+![Limpeza](images/16-limpeza.png)
 
 ## Mais detalhes
 

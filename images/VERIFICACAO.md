@@ -1,6 +1,6 @@
 # Verificação dos prints
 
-Gerado por `tools/screenshots/verify.py` em 30/11/2026 16:09. Duas camadas: máscara no DOM antes do print (GUID, e-mail, tenant, host e ID do workspace) e OCR depois (Tesseract `por+eng`). Além disso, cada imagem foi aberta e conferida a olho.
+Gerado por `tools/screenshots/verify.py` em 30/11/2026 16:17. Duas camadas: máscara no DOM antes do print (GUID, e-mail, tenant, host e ID do workspace) e OCR depois (Tesseract `por+eng`). Além disso, cada imagem foi aberta e conferida a olho.
 
 | Print | Tamanho | OCR (dados sensíveis) |
 |---|---|---|
@@ -19,3 +19,4 @@ Gerado por `tools/screenshots/verify.py` em 30/11/2026 16:09. Duas camadas: más
 | [14-pipeline-ci-cd.png](14-pipeline-ci-cd.png) | 100 KB | OK |
 | [14b-cd-gatilhos.png](14b-cd-gatilhos.png) | 231 KB | OK |
 | [15-adf-prd.png](15-adf-prd.png) | 100 KB | OK |
+| [16-limpeza.png](16-limpeza.png) | 98 KB | OK |

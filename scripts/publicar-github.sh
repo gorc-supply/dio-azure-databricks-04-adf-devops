@@ -27,11 +27,24 @@ FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch -f --env-filter '
   # o Databricks usa o e-mail também como nome
   if [ "$GIT_AUTHOR_NAME" = "$PESSOAL" ]; then GIT_AUTHOR_NAME="$NOME"; fi
   if [ "$GIT_COMMITTER_NAME" = "$PESSOAL" ]; then GIT_COMMITTER_NAME="$NOME"; fi
+' --tree-filter '
+  # Desafio 4: a importação do ADF Studio grava principalId e tenantId da identidade gerenciada em
+  # adf/factory/*.json. A main atual já não tem esse bloco, mas o commit da importação, no histórico, tem.
+  # No espelho público, todo GUID desses arquivos vira o GUID zerado (determinístico: mesmos SHAs sempre).
+  for f in adf/factory/*.json; do
+    [ -f "$f" ] && sed -i -E "s/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/00000000-0000-0000-0000-000000000000/g" "$f"
+  done
+  true
 ' "$RAMO" >/dev/null
 
 # confere: nenhum commit da branch publicada pode ter o e-mail pessoal
 if git log "$RAMO" --format='%ae%n%ce%n%an%n%cn' | grep -qiF "$PESSOAL"; then
   echo "reescrita incompleta; nada foi publicado" >&2; exit 1
+fi
+# confere: nenhum GUID (fora os públicos/zerados) em nenhuma versão de nenhum arquivo do histórico publicado
+if git log -p "$RAMO" | grep -E '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}' \
+     | grep -qvE '00000000-0000-0000-0000-000000000000|499b84ac-1321-427f-aa17-267ca6975798|ba92f5b4-2d11-453d-a403-e96b0029c9fe|673868aa-7521-48a0-acc6-0f60742d39f5|xxxxxxxx-xxxx'; then
+  echo "histórico ainda tem GUID; nada foi publicado" >&2; exit 1
 fi
 FORCA=""; [[ "${1:-}" == "--forcar" ]] && FORCA="--force-with-lease"
 git push $FORCA origin "$RAMO:main"
