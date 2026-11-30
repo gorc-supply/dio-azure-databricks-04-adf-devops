@@ -1,0 +1,14 @@
+# Factory adf-dio-dbx-prd-brs-004 depois do CD (run 15)
+pipelines: pl_demo_wait
+pipelines: pl_raw_para_bronze
+pipelines: pl_master
+datasets: ds_lake_pasta
+datasets: ds_lake_arquivo
+linkedservices: ls_adls_lake
+triggers: tr_diario_0600
+tr_diario_0600	Stopped
+https://stdiodbxdevbrs004.dfs.core.windows.net/
+{
+  "git": null,
+  "tags": "prd"
+}

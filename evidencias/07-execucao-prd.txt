@@ -1,0 +1,16 @@
+# Execuções no adf-dio-dbx-prd-brs-004
+Pipeline            Status     DuracaoMs
+------------------  ---------  -----------
+pl_master           Succeeded  58337
+pl_raw_para_bronze  Succeeded  26613
+pl_demo_wait        Succeeded  8627
+
+# Bronze depois da execução (cabeçalho de fornecedores)
+Arquivo                                                     Bytes    Alterado
+----------------------------------------------------------  -------  -------------------
+erp_almoxarifado/fornecedores/fornecedores.txt              9583     2026-11-30T18:25:18
+erp_almoxarifado/materiais/materiais.txt                    72356    2026-11-30T18:25:21
+erp_almoxarifado/movimentos_estoque/movimentos_estoque.txt  1437187  2026-11-30T18:25:21
+erp_almoxarifado/pedidos_compra/pedidos_compra.txt          577434   2026-11-30T18:25:22
+IdFornecedor;CodFornecedor;RazaoSocial;UF;LeadTimeMedioDias;DataAtualizacao;_run_id;_carregado_em_utc;_arquivo_raw
+"1";"FOR-00001";"Indústria Tabocas ME";"PE";"5";"2026-11-11 12:11:00";"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx";"2026-11-30 18:25:06";"Fornecedores.txt"

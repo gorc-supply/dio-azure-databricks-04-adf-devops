@@ -1,0 +1,1 @@
+service connection sc-arm-dio-dbx-004: esquema=WorkloadIdentityFederation emissor=EntraID pronta=True credencial federada na id-dio-dbx-cicd-brs-004: ok; pipeline autorizado: True

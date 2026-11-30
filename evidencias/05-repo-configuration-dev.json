@@ -1,0 +1,9 @@
+{
+  "branch": "main",
+  "desabilitaPublicar": true,
+  "org": "gorc-supply",
+  "projeto": "dio-data-factory",
+  "raiz": "/adf",
+  "repo": "adf-almoxarifado",
+  "tipo": "FactoryVSTSConfiguration"
+}

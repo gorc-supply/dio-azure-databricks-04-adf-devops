@@ -1,0 +1,18 @@
+## Pré-implantação · parar gatilhos ligados
+##[section]Starting: Pré-implantação · parar gatilhos ligados
+[command]C:\WINDOWS\system32\cmd.exe /D /S /C ""C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd" login --service-principal -u *** --tenant xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx --allow-no-subscriptions --federated-token ***
+Gatilhos hoje no adf-dio-dbx-prd-brs-004: 0
+Nenhum gatilho ligado: nada a parar.
+##[section]Finishing: Pré-implantação · parar gatilhos ligados
+
+## Pós-implantação · religar gatilhos marcados como Started
+##[section]Starting: Pós-implantação · religar gatilhos marcados como Started
+[command]C:\WINDOWS\system32\cmd.exe /D /S /C ""C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd" login --service-principal -u *** --tenant xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx --allow-no-subscriptions --federated-token ***
+Gatilhos hoje no adf-dio-dbx-prd-brs-004: 1
+tr_diario_0600 fica parado (runtimeState = Stopped no template)
+##[section]Finishing: Pós-implantação · religar gatilhos marcados como Started
+
+## Implantar o ARM no adf-dio-dbx-prd-brs-004
+[command]C:\WINDOWS\system32\cmd.exe /D /S /C ""C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd" login --service-principal -u *** --tenant xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx --allow-no-subscriptions --federated-token ***
+Estado     Recursos
+Succeeded  7
