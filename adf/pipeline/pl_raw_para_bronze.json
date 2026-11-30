@@ -18,7 +18,7 @@
 					"activities": [
 						{
 							"name": "cp_raw_para_bronze",
-							"description": "Cópia sem mapeamento explícito: as colunas do raw passam como estão e as colunas de linhagem entram no fim.",
+							"description": "Cópia sem mapeamento explícito: as colunas do raw passam como estão e as colunas de linhagem entram no fim (_run_id, _carregado_em_utc, _arquivo_raw). _carregado_em_utc entrou na feature/ajuste-bronze: com ela dá para saber quando cada linha chegou à bronze sem depender do log do ADF.",
 							"type": "Copy",
 							"dependsOn": [],
 							"policy": {
@@ -42,6 +42,13 @@
 											"name": "_run_id",
 											"value": {
 												"value": "@if(empty(pipeline().parameters.pRunIdMaster), pipeline().RunId, pipeline().parameters.pRunIdMaster)",
+												"type": "Expression"
+											}
+										},
+										{
+											"name": "_carregado_em_utc",
+											"value": {
+												"value": "@formatDateTime(utcNow(), 'yyyy-MM-dd HH:mm:ss')",
 												"type": "Expression"
 											}
 										},
