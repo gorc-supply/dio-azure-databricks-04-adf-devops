@@ -1,0 +1,58 @@
+{
+	"name": "pl_demo_wait",
+	"properties": {
+		"description": "O pipeline de teste do Desafio 1: espera alguns segundos e grava o RunId numa variável. Não lê nem grava dados.",
+		"activities": [
+			{
+				"name": "wait_curto",
+				"description": "Espera curta para simular processamento.",
+				"type": "Wait",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"waitTimeInSeconds": 5
+				}
+			},
+			{
+				"name": "set_status",
+				"description": "Registra o RunId da execução na variável status.",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "wait_curto",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "status",
+					"value": {
+						"value": "@concat('ok-', pipeline().RunId)",
+						"type": "Expression"
+					}
+				}
+			}
+		],
+		"variables": {
+			"status": {
+				"type": "String",
+				"defaultValue": "pendente"
+			}
+		},
+		"folder": {
+			"name": "desafio-04"
+		},
+		"annotations": [
+			"desafio-04",
+			"herdado-desafio-01"
+		],
+		"lastPublishTime": "2026-11-30T17:35:59Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

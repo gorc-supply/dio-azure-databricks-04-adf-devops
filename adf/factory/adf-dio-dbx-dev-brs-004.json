@@ -1,0 +1,16 @@
+{
+	"name": "adf-dio-dbx-dev-brs-004",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "brazilsouth",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "00000000-0000-0000-0000-000000000000",
+		"tenantId": "00000000-0000-0000-0000-000000000000"
+	}
+}
