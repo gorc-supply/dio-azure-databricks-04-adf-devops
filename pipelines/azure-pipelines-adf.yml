@@ -15,11 +15,14 @@
 #
 # PR no Azure Repos: o bloco "pr:" é ignorado; a validação vem da política "Build validation" da main.
 
-trigger:
-  branches:
-    include: [ main ]
-  paths:
-    include: [ adf/*, pipelines/*, build/* ]
+trigger: none   # depois da limpeza (30/11/2026) os factories não existem: a esteira fica só manual
+
+# Gatilho original, enquanto os factories existiam:
+# trigger:
+#   branches:
+#     include: [ main ]
+#   paths:
+#     include: [ adf/*, pipelines/*, build/* ]
 
 pr: none
 

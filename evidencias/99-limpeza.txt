@@ -1,0 +1,21 @@
+# Limpeza 30/11/2026 16:14
+[16:14:37] Azure DevOps: service connection, pipeline e política
+service connection sc-arm-dio-dbx-004 apagada
+policy CI do ADF (validate + export) desligada
+[16:14:43] Budget do grupo
+budget budget-dio-dbx-dev-brs-004 apagado
+[16:14:45] Grupo rg-dio-dbx-dev-brs-004 (leva alguns minutos)
+grupo rg-dio-dbx-dev-brs-004 existe? false
+budgets restantes na assinatura:
+budget-dio-dbx-sub-glb-000	25.0
+grupos com tag desafio=04:
+pipeline: adf-almoxarifado-ci-cd id=2 queueStatus=enabled
+service connection: None
+Minimum number of reviewers: ativa=True bloqueia=True branch=refs/heads/main revisores=1 autor-aprova=True
+Build: ativa=False bloqueia=True branch=refs/heads/main pipeline='CI do ADF (validate + export)' caminhos=['/adf/*', '/pipelines/*', '/build/*']
+branches: ['main']
+agentes no pool Default: []
+identidade id-dio-dbx-cicd-brs-004: apagada
+pasta do agente: apagada
+factories na assinatura: 0
+assinatura: Azure subscription 1	Enabled
