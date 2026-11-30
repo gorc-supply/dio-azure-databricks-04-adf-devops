@@ -1,0 +1,169 @@
+{
+	"name": "pl_raw_para_bronze",
+	"properties": {
+		"description": "Copia cada tabela do raw (UTF-8, '|') para bronze/erp_almoxarifado/<nome_bronze>/<nome_bronze>.txt padronizado: UTF-8 sem BOM, ';', cabeçalho e colunas de linhagem. A lista de tabelas é parâmetro (no Desafio 2 vinha da etl.ControleTabelas no Azure SQL, que aqui não existe). Sem Data Flow: só Copy no Azure IR.",
+		"activities": [
+			{
+				"name": "fe_tabelas",
+				"type": "ForEach",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@pipeline().parameters.pTabelas",
+						"type": "Expression"
+					},
+					"isSequential": false,
+					"batchCount": 4,
+					"activities": [
+						{
+							"name": "cp_raw_para_bronze",
+							"description": "Cópia sem mapeamento explícito: as colunas do raw passam como estão e as colunas de linhagem entram no fim.",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.00:30:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [
+								{
+									"name": "tabela",
+									"value": "@item().tabela"
+								}
+							],
+							"typeProperties": {
+								"source": {
+									"type": "DelimitedTextSource",
+									"additionalColumns": [
+										{
+											"name": "_run_id",
+											"value": {
+												"value": "@if(empty(pipeline().parameters.pRunIdMaster), pipeline().RunId, pipeline().parameters.pRunIdMaster)",
+												"type": "Expression"
+											}
+										},
+										{
+											"name": "_arquivo_raw",
+											"value": "$$FILEPATH"
+										}
+									],
+									"storeSettings": {
+										"type": "AzureBlobFSReadSettings",
+										"recursive": false,
+										"enablePartitionDiscovery": false
+									},
+									"formatSettings": {
+										"type": "DelimitedTextReadSettings"
+									}
+								},
+								"sink": {
+									"type": "DelimitedTextSink",
+									"storeSettings": {
+										"type": "AzureBlobFSWriteSettings"
+									},
+									"formatSettings": {
+										"type": "DelimitedTextWriteSettings",
+										"quoteAllText": true,
+										"fileExtension": ".txt"
+									}
+								},
+								"enableStaging": false,
+								"dataIntegrationUnits": 2
+							},
+							"inputs": [
+								{
+									"referenceName": "ds_lake_arquivo",
+									"type": "DatasetReference",
+									"parameters": {
+										"conteiner": {
+											"value": "@pipeline().parameters.pConteinerRaw",
+											"type": "Expression"
+										},
+										"pasta": {
+											"value": "@concat('erp_almoxarifado/', item().tabela)",
+											"type": "Expression"
+										},
+										"arquivo": {
+											"value": "@concat(item().tabela, '.txt')",
+											"type": "Expression"
+										},
+										"delimitador": "|",
+										"codificacao": "UTF-8"
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "ds_lake_arquivo",
+									"type": "DatasetReference",
+									"parameters": {
+										"conteiner": {
+											"value": "@pipeline().parameters.pConteinerBronze",
+											"type": "Expression"
+										},
+										"pasta": {
+											"value": "@concat('erp_almoxarifado/', item().nomeBronze)",
+											"type": "Expression"
+										},
+										"arquivo": {
+											"value": "@concat(item().nomeBronze, '.txt')",
+											"type": "Expression"
+										},
+										"delimitador": ";",
+										"codificacao": "UTF-8 without BOM"
+									}
+								}
+							]
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"pRunIdMaster": {
+				"type": "string"
+			},
+			"pConteinerRaw": {
+				"type": "string",
+				"defaultValue": "raw"
+			},
+			"pConteinerBronze": {
+				"type": "string",
+				"defaultValue": "bronze"
+			},
+			"pTabelas": {
+				"type": "array",
+				"defaultValue": [
+					{
+						"tabela": "Materiais",
+						"nomeBronze": "materiais"
+					},
+					{
+						"tabela": "Fornecedores",
+						"nomeBronze": "fornecedores"
+					},
+					{
+						"tabela": "PedidosCompra",
+						"nomeBronze": "pedidos_compra"
+					},
+					{
+						"tabela": "MovimentosEstoque",
+						"nomeBronze": "movimentos_estoque"
+					}
+				]
+			}
+		},
+		"folder": {
+			"name": "desafio-04"
+		},
+		"annotations": [
+			"desafio-04",
+			"camada-bronze"
+		],
+		"lastPublishTime": "2026-11-30T17:36:00Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

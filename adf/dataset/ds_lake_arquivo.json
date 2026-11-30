@@ -1,0 +1,67 @@
+{
+	"name": "ds_lake_arquivo",
+	"properties": {
+		"description": "Arquivo texto delimitado no lake. Contêiner, pasta, arquivo, delimitador e codificação chegam por parâmetro: raw usa '|' e UTF-8; bronze usa ';' e UTF-8 sem BOM.",
+		"linkedServiceName": {
+			"referenceName": "ls_adls_lake",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"conteiner": {
+				"type": "string"
+			},
+			"pasta": {
+				"type": "string"
+			},
+			"arquivo": {
+				"type": "string"
+			},
+			"delimitador": {
+				"type": "string",
+				"defaultValue": ";"
+			},
+			"codificacao": {
+				"type": "string",
+				"defaultValue": "UTF-8"
+			}
+		},
+		"folder": {
+			"name": "desafio-04"
+		},
+		"annotations": [
+			"desafio-04"
+		],
+		"type": "DelimitedText",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": {
+					"value": "@dataset().arquivo",
+					"type": "Expression"
+				},
+				"folderPath": {
+					"value": "@dataset().pasta",
+					"type": "Expression"
+				},
+				"fileSystem": {
+					"value": "@dataset().conteiner",
+					"type": "Expression"
+				}
+			},
+			"columnDelimiter": {
+				"value": "@dataset().delimitador",
+				"type": "Expression"
+			},
+			"rowDelimiter": "\n",
+			"encodingName": {
+				"value": "@dataset().codificacao",
+				"type": "Expression"
+			},
+			"escapeChar": "\\",
+			"firstRowAsHeader": true,
+			"quoteChar": "\""
+		},
+		"schema": []
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}
