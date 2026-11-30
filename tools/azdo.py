@@ -8,6 +8,7 @@ Uso (a partir da raiz do repo, com tools/.venv/Scripts/python.exe):
                                managed identity id-dio-dbx-cicd-brs-004 (sem segredo) + autorização do pipeline
   azdo.py run [false]          dispara o pipeline na main (false = só CI)
   azdo.py runs                 últimas execuções do pipeline
+  azdo.py esperar <id>         espera a execução terminar e mostra estágios e etapas
   azdo.py pr-criar <branch> "<título>"   abre PR da branch para a main
   azdo.py pr-status <id>       situação do PR e das políticas
   azdo.py pr-aprovar <id>      meu voto "Approved" (a política permite o autor aprovar; ADR-001)
@@ -47,7 +48,9 @@ def _az() -> str:
 
 
 def sh(*args: str) -> str:
-    return subprocess.run(args, check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+    # o az é Python: sem isto ele escreve no código de página do console (cp1252) e "Diretório" quebra o UTF-8
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    return subprocess.run(args, check=True, capture_output=True, text=True, encoding="utf-8", env=env).stdout.strip()
 
 
 _TOKEN: str | None = None
@@ -166,7 +169,8 @@ def cmd_status_politicas(gravar: bool = False) -> None:
 
 
 def cmd_sc() -> None:
-    conta = json.loads(sh(_az(), "account", "show", "-o", "json"))
+    # só os campos necessários: o nome do diretório (com acento) sai em cp1252 pelo az.cmd e quebraria a leitura
+    conta = json.loads(sh(_az(), "account", "show", "--query", "{id:id, name:name, tenantId:tenantId}", "-o", "json"))
     ident = json.loads(sh(_az(), "identity", "show", "-g", RG, "-n", ID_CICD, "-o", "json"))
     sc = sc_atual()
     if not sc:
@@ -211,6 +215,22 @@ def cmd_runs() -> None:
     p = pipeline_atual()
     for r in api("GET", f"{PROJ}/_apis/pipelines/{p['id']}/runs")["value"][:10]:
         print(f"run {r['id']} {r['state']} {r.get('result', '')} {r['name']} {r['createdDate'][:19]}")
+
+
+def cmd_esperar(run_id: str, limite_s: int = 1500) -> None:
+    """Espera a execução terminar e imprime estágios e etapas (com a mensagem das que falharam)."""
+    fim = time.time() + limite_s
+    while time.time() < fim:
+        b = api("GET", f"{PROJ}/_apis/build/builds/{run_id}")
+        if b["status"] == "completed":
+            break
+        time.sleep(15)
+    print(f"run {run_id}: {b['status']} {b.get('result')} ({b.get('sourceBranch')})")
+    tl = api("GET", f"{PROJ}/_apis/build/builds/{run_id}/timeline")
+    for r in sorted(tl.get("records", []), key=lambda r: (r.get("startTime") or "", r.get("order") or 0)):
+        if r["type"] in ("Stage", "Task") and r.get("result") not in (None, "skipped") or r["type"] == "Stage":
+            msg = "; ".join(i["message"][:200] for i in (r.get("issues") or []) if i.get("type") == "error")
+            print(f"  {r['type']:5s} {r.get('result') or r.get('state'):10s} {r['name']}" + (f"  !! {msg}" if msg else ""))
 
 
 def cmd_pr_criar(branch: str, titulo: str) -> None:
@@ -291,6 +311,7 @@ if __name__ == "__main__":
     {"projeto": cmd_projeto, "pipeline": cmd_pipeline, "policy": cmd_policy, "sc": cmd_sc, "runs": cmd_runs,
      "desligar": cmd_desligar, "policy-desligar": cmd_policy_desligar, "sc-apagar": cmd_sc_apagar, "status": cmd_status,
      "run": lambda: cmd_run(not (len(sys.argv) > 2 and sys.argv[2].lower() == "false")),
+     "esperar": lambda: cmd_esperar(sys.argv[2]),
      "pr-criar": lambda: cmd_pr_criar(sys.argv[2], sys.argv[3]),
      "pr-status": lambda: cmd_pr_status(sys.argv[2]),
      "pr-aprovar": lambda: cmd_pr_aprovar(sys.argv[2]),

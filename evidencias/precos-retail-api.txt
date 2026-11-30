@@ -1,0 +1,5 @@
+# Azure Retail Prices API (BRL, brazilsouth), consultada em 30/11/2026
+Azure Data Factory v2 | Cloud Data Movement | 1 Hour | R$ 1.3440
+Azure Data Factory v2 | Cloud External Pipeline Activity | 1 Hour | R$ 0.0013
+Azure Data Factory v2 | Cloud Orchestration Activity Run | 1K | R$ 5.3758
+Azure Data Factory v2 | Cloud Pipeline Activity | 1 Hour | R$ 0.0269

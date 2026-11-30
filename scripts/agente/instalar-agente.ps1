@@ -22,7 +22,8 @@ param(
   [string]$Pool = "Default",
   [string]$AgentName = "agente-pc-dio",
   [string]$Dir = (Join-Path $env:LOCALAPPDATA "dio-azp-agent"),
-  [switch]$Remover
+  [switch]$Remover,
+  [switch]$ComPython   # copia o Python 3.12 para o cache de ferramentas (só o Desafio 3 precisava)
 )
 $ErrorActionPreference = "Stop"
 $AzDevOpsResource = "499b84ac-1321-427f-aa17-267ca6975798"  # ID público do Azure DevOps no Entra
@@ -57,15 +58,18 @@ if (-not (Test-Path "$Dir\config.cmd")) {
   Remove-Item $zip
 }
 
-# Python 3.12 no cache de ferramentas do agente: assim o UsePythonVersion@0 do YAML funciona igual ao hospedado.
-$py = Join-Path $env:LOCALAPPDATA "Programs\Python\Python312"
-$pyVer = (& "$py\python.exe" -c "import platform; print(platform.python_version())").Trim()
-$toolPy = Join-Path $Dir "_work\_tool\Python\$pyVer"
-if (-not (Test-Path "$toolPy\x64.complete")) {
-  New-Item -ItemType Directory -Force "$toolPy\x64" | Out-Null
-  Copy-Item "$py\*" "$toolPy\x64" -Recurse -Force
-  New-Item -ItemType File -Force "$toolPy\x64.complete" | Out-Null
-  Write-Host "Python $pyVer copiado para o cache de ferramentas do agente"
+# Python 3.12 no cache de ferramentas do agente (só com -ComPython): o UsePythonVersion@0 do YAML do Desafio 3
+# funcionava igual ao hospedado. A esteira do Desafio 4 usa Node (UseNode@1 baixa sozinho), não Python.
+if ($ComPython) {
+  $py = Join-Path $env:LOCALAPPDATA "Programs\Python\Python312"
+  $pyVer = (& "$py\python.exe" -c "import platform; print(platform.python_version())").Trim()
+  $toolPy = Join-Path $Dir "_work\_tool\Python\$pyVer"
+  if (-not (Test-Path "$toolPy\x64.complete")) {
+    New-Item -ItemType Directory -Force "$toolPy\x64" | Out-Null
+    Copy-Item "$py\*" "$toolPy\x64" -Recurse -Force
+    New-Item -ItemType File -Force "$toolPy\x64.complete" | Out-Null
+    Write-Host "Python $pyVer copiado para o cache de ferramentas do agente"
+  }
 }
 
 Set-AgentToken

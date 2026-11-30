@@ -1,0 +1,2 @@
+Minimum number of reviewers: ativa=True bloqueia=True branch=refs/heads/main revisores=1 autor-aprova=True
+Build: ativa=True bloqueia=True branch=refs/heads/main pipeline='CI do ADF (validate + export)' caminhos=['/adf/*', '/pipelines/*', '/build/*']
