@@ -1,0 +1,121 @@
+# Esteira do Data Factory (Azure Pipelines + Azure Repos): publicação automatizada.
+#
+# CI (em todo PR para a main, via política de branch, e em todo merge na main):
+#     Node 20 + @microsoft/azure-data-factory-utilities valida TODOS os recursos de adf/ (o mesmo "Validar tudo" do
+#     Studio) e exporta o ARM template do factory (o mesmo que o botão Publicar gerava no adf_publish). O template
+#     vira artefato do pipeline. O factoryId passado ao pacote só nomeia o factory no template: o pacote não chama o
+#     Azure, por isso a assinatura aqui é o GUID zerado e o CI não precisa de credencial nenhuma.
+#
+# CD (só na main, depois do CI): service connection com workload identity federation (sem segredo). Pré-implantação
+#     para os gatilhos ligados no prd, implanta o ARM com os parâmetros de produção e a pós-implantação religa só os
+#     gatilhos que o template marca como Started. O tr_diario_0600 está Stopped no Git, então continua parado.
+#
+# Agente: self-hosted no meu PC (pool Default), como no Desafio 3. Trocar por vmImage: ubuntu-latest funciona, mas o
+# script de gatilhos é PowerShell (scriptType ps) e teria de virar pscore.
+#
+# PR no Azure Repos: o bloco "pr:" é ignorado; a validação vem da política "Build validation" da main.
+
+trigger:
+  branches:
+    include: [ main ]
+  paths:
+    include: [ adf/*, pipelines/*, build/* ]
+
+pr: none
+
+parameters:
+  - name: implantarPrd
+    displayName: Implantar no factory prd depois do CI (só vale na main)
+    type: boolean
+    default: true
+
+variables:
+  RG: rg-dio-dbx-dev-brs-004
+  ADF_DEV: adf-dio-dbx-dev-brs-004
+  ADF_PRD: adf-dio-dbx-prd-brs-004
+  SERVICE_CONNECTION: sc-arm-dio-dbx-004
+  FACTORY_ID_CI: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/$(RG)/providers/Microsoft.DataFactory/factories/$(ADF_DEV)
+
+pool:
+  name: Default
+
+stages:
+  - stage: CI
+    displayName: CI · validar e exportar o ARM
+    jobs:
+      - job: validar
+        displayName: Validar tudo + exportar ARM
+        steps:
+          - checkout: self
+            fetchDepth: 1
+
+          - task: UseNode@1
+            displayName: Node.js 20.x
+            inputs:
+              version: 20.x
+
+          - script: npm install --no-audit --no-fund
+            displayName: Instalar @microsoft/azure-data-factory-utilities
+            workingDirectory: $(Build.SourcesDirectory)/build
+
+          - script: npm run build validate "$(Build.SourcesDirectory)/adf" $(FACTORY_ID_CI)
+            displayName: Validar todos os recursos (Validate all)
+            workingDirectory: $(Build.SourcesDirectory)/build
+
+          - script: npm run build export "$(Build.SourcesDirectory)/adf" $(FACTORY_ID_CI) "ArmTemplate"
+            displayName: Exportar ARM template (substitui o botão Publicar)
+            workingDirectory: $(Build.SourcesDirectory)/build
+
+          - task: PublishPipelineArtifact@1
+            displayName: Publicar artefato ArmTemplates
+            inputs:
+              targetPath: $(Build.SourcesDirectory)/build/ArmTemplate
+              artifact: ArmTemplates
+              publishLocation: pipeline
+
+  - stage: CD
+    displayName: CD · implantar no prd
+    dependsOn: CI
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq('${{ parameters.implantarPrd }}', 'True'))
+    jobs:
+      - job: implantar
+        displayName: Pré · implantação · pós
+        steps:
+          - checkout: self
+            fetchDepth: 1
+
+          - download: current
+            artifact: ArmTemplates
+            displayName: Baixar ArmTemplates
+
+          - task: AzureCLI@2
+            displayName: Pré-implantação · parar gatilhos ligados
+            inputs:
+              azureSubscription: $(SERVICE_CONNECTION)
+              scriptType: ps
+              scriptLocation: scriptPath
+              scriptPath: $(Build.SourcesDirectory)/pipelines/scripts/gatilhos-adf.ps1
+              arguments: -Fase pre -ResourceGroup $(RG) -Factory $(ADF_PRD) -ArmTemplate "$(Pipeline.Workspace)/ArmTemplates/ARMTemplateForFactory.json"
+
+          - task: AzureCLI@2
+            displayName: Implantar o ARM no $(ADF_PRD)
+            inputs:
+              azureSubscription: $(SERVICE_CONNECTION)
+              scriptType: ps
+              scriptLocation: inlineScript
+              inlineScript: |
+                $ErrorActionPreference = 'Stop'
+                az deployment group create -g $(RG) -n "adf-cd-$(Build.BuildId)" --mode Incremental `
+                  --template-file "$(Pipeline.Workspace)/ArmTemplates/ARMTemplateForFactory.json" `
+                  --parameters "@$(Build.SourcesDirectory)/pipelines/parametros/prd.parameters.json" `
+                  --query "{estado:properties.provisioningState, recursos:length(properties.outputResources)}" -o table
+                if ($LASTEXITCODE -ne 0) { throw "implantação falhou" }
+
+          - task: AzureCLI@2
+            displayName: Pós-implantação · religar gatilhos marcados como Started
+            inputs:
+              azureSubscription: $(SERVICE_CONNECTION)
+              scriptType: ps
+              scriptLocation: scriptPath
+              scriptPath: $(Build.SourcesDirectory)/pipelines/scripts/gatilhos-adf.ps1
+              arguments: -Fase pos -ResourceGroup $(RG) -Factory $(ADF_PRD) -ArmTemplate "$(Pipeline.Workspace)/ArmTemplates/ARMTemplateForFactory.json"

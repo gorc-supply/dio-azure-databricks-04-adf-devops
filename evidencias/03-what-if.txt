@@ -1,0 +1,12 @@
+Create Microsoft.Authorization/roleAssignments/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+Create Microsoft.Consumption/budgets/budget-dio-dbx-dev-brs-004
+Create Microsoft.DataFactory/factories/adf-dio-dbx-dev-brs-004
+Create Microsoft.DataFactory/factories/adf-dio-dbx-prd-brs-004
+Create Microsoft.ManagedIdentity/userAssignedIdentities/id-dio-dbx-cicd-brs-004
+Create Microsoft.Storage/storageAccounts/stdiodbxdevbrs004
+Create Microsoft.Storage/storageAccounts/stdiodbxdevbrs004/blobServices/default
+Create Microsoft.Storage/storageAccounts/stdiodbxdevbrs004/blobServices/default/containers/bronze
+Create Microsoft.Storage/storageAccounts/stdiodbxdevbrs004/blobServices/default/containers/raw
+Create Microsoft.Authorization/roleAssignments/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+Create Microsoft.Authorization/roleAssignments/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+Create Microsoft.Authorization/roleAssignments/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx

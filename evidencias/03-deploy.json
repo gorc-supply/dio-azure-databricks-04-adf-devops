@@ -1,0 +1,29 @@
+{
+  "estado": "Succeeded",
+  "saidas": {
+    "adfDev": {
+      "type": "String",
+      "value": "adf-dio-dbx-dev-brs-004"
+    },
+    "adfPrd": {
+      "type": "String",
+      "value": "adf-dio-dbx-prd-brs-004"
+    },
+    "budget": {
+      "type": "String",
+      "value": "budget-dio-dbx-dev-brs-004"
+    },
+    "gitNaCriacao": {
+      "type": "Bool",
+      "value": false
+    },
+    "identidadeCicd": {
+      "type": "String",
+      "value": "id-dio-dbx-cicd-brs-004"
+    },
+    "storage": {
+      "type": "String",
+      "value": "stdiodbxdevbrs004"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+Arquivo                                                     Bytes
+----------------------------------------------------------  -------
+erp_almoxarifado/fornecedores/fornecedores.txt              8245
+erp_almoxarifado/materiais/materiais.txt                    63538
+erp_almoxarifado/movimentos_estoque/movimentos_estoque.txt  1261169
+erp_almoxarifado/pedidos_compra/pedidos_compra.txt          513066

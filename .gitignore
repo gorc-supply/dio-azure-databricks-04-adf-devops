@@ -1,0 +1,50 @@
+# Prompts de trabalho (locais, não vão para o GitHub nem para o Azure Repos)
+Prompt4.md
+PROMPT.md
+PROMPT-PRINTS.md
+
+# Parâmetros reais e variáveis de ambiente (contêm IDs)
+*.parameters.local.json
+*.local.json
+.env
+.env.*
+!.env.example
+
+# Dados sintéticos gerados (recriáveis com data/generate.py, semente fixa)
+data/out/
+
+# Saídas brutas (não sanitizadas) e ARM exportado localmente
+evidencias/raw/
+*.raw.json
+*.raw.txt
+ArmTemplate/
+build/node_modules/
+node_modules/
+
+# Agente self-hosted (fica fora do repo, mas por garantia)
+agent/
+_work/
+
+# Navegador / sessões
+.playwright/
+storageState*.json
+*.har
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.log
+
+# Resultado local de captura
+images/*.ocr.png
+images/_*.png
+tools/screenshots/.parar-temp
+build/downloads/

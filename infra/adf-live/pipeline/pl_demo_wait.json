@@ -1,0 +1,30 @@
+{
+  "name": "pl_demo_wait",
+  "properties": {
+    "description": "O pipeline de teste do Desafio 1: espera alguns segundos e grava o RunId numa variável. Não lê nem grava dados.",
+    "annotations": [ "desafio-04", "herdado-desafio-01" ],
+    "folder": { "name": "desafio-04" },
+    "variables": { "status": { "type": "String", "defaultValue": "pendente" } },
+    "activities": [
+      {
+        "name": "wait_curto",
+        "type": "Wait",
+        "description": "Espera curta para simular processamento.",
+        "dependsOn": [],
+        "userProperties": [],
+        "typeProperties": { "waitTimeInSeconds": 5 }
+      },
+      {
+        "name": "set_status",
+        "type": "SetVariable",
+        "description": "Registra o RunId da execução na variável status.",
+        "dependsOn": [ { "activity": "wait_curto", "dependencyConditions": [ "Succeeded" ] } ],
+        "userProperties": [],
+        "typeProperties": {
+          "variableName": "status",
+          "value": { "value": "@concat('ok-', pipeline().RunId)", "type": "Expression" }
+        }
+      }
+    ]
+  }
+}

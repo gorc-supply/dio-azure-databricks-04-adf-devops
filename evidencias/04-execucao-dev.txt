@@ -1,0 +1,9 @@
+Pipeline            Status    DuracaoMs
+------------------  --------  -----------
+pl_master           Failed    47092
+pl_raw_para_bronze  Failed    24212
+Pipeline            Status     DuracaoMs
+------------------  ---------  -----------
+pl_master           Failed     47092
+pl_raw_para_bronze  Failed     24212
+pl_raw_para_bronze  Succeeded  30503

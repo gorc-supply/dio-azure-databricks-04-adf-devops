@@ -1,0 +1,85 @@
+{
+  "name": "pl_master",
+  "properties": {
+    "description": "Orquestra o lote: confere com Get Metadata que a pasta raw existe e tem as 4 tabelas, roda o pl_raw_para_bronze e depois o pl_demo_wait. Contêineres são parâmetros (externalizados no ARM).",
+    "annotations": [ "desafio-04", "orquestracao" ],
+    "folder": { "name": "desafio-04" },
+    "parameters": {
+      "pConteinerRaw": { "type": "string", "defaultValue": "raw" },
+      "pConteinerBronze": { "type": "string", "defaultValue": "bronze" },
+      "pMinimoTabelas": { "type": "int", "defaultValue": 4 }
+    },
+    "activities": [
+      {
+        "name": "gm_pasta_raw",
+        "description": "A pasta raw/erp_almoxarifado existe e quantas subpastas (tabelas) ela tem?",
+        "type": "GetMetadata",
+        "dependsOn": [],
+        "policy": { "timeout": "0.00:05:00", "retry": 1, "retryIntervalInSeconds": 30, "secureOutput": false, "secureInput": false },
+        "userProperties": [],
+        "typeProperties": {
+          "dataset": {
+            "referenceName": "ds_lake_pasta",
+            "type": "DatasetReference",
+            "parameters": {
+              "conteiner": { "value": "@pipeline().parameters.pConteinerRaw", "type": "Expression" },
+              "pasta": "erp_almoxarifado"
+            }
+          },
+          "fieldList": [ "exists", "childItems" ],
+          "storeSettings": { "type": "AzureBlobFSReadSettings", "recursive": false, "enablePartitionDiscovery": false },
+          "formatSettings": { "type": "BinaryReadSettings" }
+        }
+      },
+      {
+        "name": "if_raw_completo",
+        "type": "IfCondition",
+        "dependsOn": [ { "activity": "gm_pasta_raw", "dependencyConditions": [ "Succeeded" ] } ],
+        "userProperties": [],
+        "typeProperties": {
+          "expression": {
+            "value": "@and(activity('gm_pasta_raw').output.exists, greaterOrEquals(length(coalesce(activity('gm_pasta_raw').output?.childItems, json('[]'))), pipeline().parameters.pMinimoTabelas))",
+            "type": "Expression"
+          },
+          "ifFalseActivities": [
+            {
+              "name": "fail_raw_incompleto",
+              "type": "Fail",
+              "dependsOn": [],
+              "userProperties": [],
+              "typeProperties": {
+                "message": { "value": "@concat('Pasta raw ausente ou incompleta (existe=', string(activity('gm_pasta_raw').output.exists), ')')", "type": "Expression" },
+                "errorCode": "RAW_INCOMPLETO"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ep_raw_para_bronze",
+        "type": "ExecutePipeline",
+        "dependsOn": [ { "activity": "if_raw_completo", "dependencyConditions": [ "Succeeded" ] } ],
+        "userProperties": [],
+        "typeProperties": {
+          "pipeline": { "referenceName": "pl_raw_para_bronze", "type": "PipelineReference" },
+          "waitOnCompletion": true,
+          "parameters": {
+            "pRunIdMaster": { "value": "@pipeline().RunId", "type": "Expression" },
+            "pConteinerRaw": { "value": "@pipeline().parameters.pConteinerRaw", "type": "Expression" },
+            "pConteinerBronze": { "value": "@pipeline().parameters.pConteinerBronze", "type": "Expression" }
+          }
+        }
+      },
+      {
+        "name": "ep_demo_wait",
+        "type": "ExecutePipeline",
+        "dependsOn": [ { "activity": "ep_raw_para_bronze", "dependencyConditions": [ "Succeeded" ] } ],
+        "userProperties": [],
+        "typeProperties": {
+          "pipeline": { "referenceName": "pl_demo_wait", "type": "PipelineReference" },
+          "waitOnCompletion": true
+        }
+      }
+    ]
+  }
+}

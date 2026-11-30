@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "factoryName": { "value": "adf-dio-dbx-prd-brs-004" },
+    "ls_adls_lake_properties_typeProperties_url": { "value": "https://stdiodbxdevbrs004.dfs.core.windows.net/" },
+    "pl_master_properties_parameters_pConteinerRaw_defaultValue": { "value": "raw" },
+    "pl_master_properties_parameters_pConteinerBronze_defaultValue": { "value": "bronze" },
+    "pl_raw_para_bronze_properties_parameters_pConteinerRaw_defaultValue": { "value": "raw" },
+    "pl_raw_para_bronze_properties_parameters_pConteinerBronze_defaultValue": { "value": "bronze" },
+    "tr_diario_0600_properties_0_parameters_pConteinerRaw": { "value": "raw" },
+    "tr_diario_0600_properties_0_parameters_pConteinerBronze": { "value": "bronze" }
+  }
+}

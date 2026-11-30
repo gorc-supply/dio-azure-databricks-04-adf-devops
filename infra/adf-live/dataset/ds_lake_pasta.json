@@ -1,0 +1,21 @@
+{
+  "name": "ds_lake_pasta",
+  "properties": {
+    "description": "Pasta no lake (formato binário), usada pelo Get Metadata para conferir se os arquivos do lote existem antes da cópia.",
+    "annotations": [ "desafio-04" ],
+    "folder": { "name": "desafio-04" },
+    "linkedServiceName": { "referenceName": "ls_adls_lake", "type": "LinkedServiceReference" },
+    "parameters": {
+      "conteiner": { "type": "string" },
+      "pasta": { "type": "string" }
+    },
+    "type": "Binary",
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": { "value": "@dataset().conteiner", "type": "Expression" },
+        "folderPath": { "value": "@dataset().pasta", "type": "Expression" }
+      }
+    }
+  }
+}

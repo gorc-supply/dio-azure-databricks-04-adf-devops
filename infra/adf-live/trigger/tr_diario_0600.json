@@ -1,0 +1,24 @@
+{
+  "name": "tr_diario_0600",
+  "properties": {
+    "description": "Agenda diária do pl_master às 06:00 (Brasília). Criado PARADO de propósito: existe para mostrar o CD parando e religando gatilhos. Ninguém liga este gatilho no laboratório (teto de 8 execuções).",
+    "annotations": [ "desafio-04" ],
+    "runtimeState": "Stopped",
+    "pipelines": [
+      {
+        "pipelineReference": { "referenceName": "pl_master", "type": "PipelineReference" },
+        "parameters": { "pConteinerRaw": "raw", "pConteinerBronze": "bronze" }
+      }
+    ],
+    "type": "ScheduleTrigger",
+    "typeProperties": {
+      "recurrence": {
+        "frequency": "Day",
+        "interval": 1,
+        "startTime": "2026-12-01T06:00:00",
+        "timeZone": "E. South America Standard Time",
+        "schedule": { "hours": [ 6 ], "minutes": [ 0 ] }
+      }
+    }
+  }
+}

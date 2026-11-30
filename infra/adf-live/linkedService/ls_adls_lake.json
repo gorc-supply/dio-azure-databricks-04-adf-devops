@@ -1,0 +1,9 @@
+{
+  "name": "ls_adls_lake",
+  "properties": {
+    "description": "ADLS Gen2 do almoxarifado (contêineres raw e bronze). Autentica com a identidade gerenciada do próprio factory (Storage Blob Data Contributor); a chave da conta está desligada. A URL vira parâmetro do ARM (template padrão de parametrização), então o mesmo template serve para dev e prd.",
+    "annotations": [ "desafio-04" ],
+    "type": "AzureBlobFS",
+    "typeProperties": { "url": "https://__STORAGE__.dfs.core.windows.net/" }
+  }
+}

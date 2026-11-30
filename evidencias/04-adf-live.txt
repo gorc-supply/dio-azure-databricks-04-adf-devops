@@ -1,0 +1,8 @@
+ls_adls_lake	Microsoft.DataFactory/factories/linkedservices
+ds_lake_arquivo	Microsoft.DataFactory/factories/datasets
+ds_lake_pasta	Microsoft.DataFactory/factories/datasets
+pl_demo_wait	Microsoft.DataFactory/factories/pipelines
+pl_raw_para_bronze	Microsoft.DataFactory/factories/pipelines
+pl_master	Microsoft.DataFactory/factories/pipelines
+tr_diario_0600	Microsoft.DataFactory/factories/triggers
+tr_diario_0600	Stopped
